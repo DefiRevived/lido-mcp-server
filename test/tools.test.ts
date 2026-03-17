@@ -12,16 +12,6 @@ describe('Lido MCP Tools', () => {
     rpcUrl: HOLESKY_RPC,
   });
 
-  describe('get_balance', () => {
-    it('should return balance for a valid address', async () => {
-      // Test with a valid checksum address (zero address is valid for balance query)
-      const zeroAddress = ethers.ZeroAddress;
-      const result = await sdk.getstETHBalance(zeroAddress);
-      assert.ok(typeof result === 'bigint', 'Balance should be bigint');
-      assert.ok(result >= 0n, 'Balance should be non-negative');
-    });
-  });
-
   describe('dry_run', () => {
     it('should return simulation result', async () => {
       const result = await sdk.dryRun({
@@ -31,6 +21,15 @@ describe('Lido MCP Tools', () => {
       });
       assert.ok(typeof result.success === 'boolean', 'Success should be boolean');
       assert.ok(typeof result.gasUsed === 'string', 'Gas used should be string');
+    });
+  });
+
+  describe('get_balance', () => {
+    it('should return balance for zero address', async () => {
+      // Use ZeroAddress which has valid checksum
+      const result = await sdk.getstETHBalance(ethers.ZeroAddress);
+      assert.ok(typeof result === 'bigint', 'Balance should be bigint');
+      assert.ok(result >= 0n, 'Balance should be non-negative');
     });
   });
 });
