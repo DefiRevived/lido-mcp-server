@@ -25,8 +25,8 @@ export async function unstakeStETHHandler(sdk: LidoSDK, params: UnstakeParams): 
     return {
       stETHAmount: params.amount,
       expectedETH: params.amount, // Approximate - actual depends on queue
-      unbondingPeriod: '7 days',
-      dryRunResult: result,
+      unbondingPeriod: result.unbondingPeriod,
+      dryRunResult: result.receipt,
     };
   }
   

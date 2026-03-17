@@ -1,4 +1,4 @@
-import { ethers, Provider, JsonRpcProvider } from 'ethers';
+import { ethers, Provider, JsonRpcProvider, Contract } from 'ethers';
 import { 
   getAddresses, 
   STETH_ABI, 
@@ -14,32 +14,38 @@ export interface LidoConfig {
   privateKey?: string;
 }
 
+export interface UnstakeResult {
+  receipt?: any;
+  requestId: number;
+  unbondingPeriod: string;
+}
+
 export class LidoSDK {
   private provider: Provider;
   private wallet?: ethers.Wallet;
   private addresses: ContractAddresses;
-  private stETH: ethers.Contract;
-  private wstETH: ethers.Contract;
-  private withdrawalQueue: ethers.Contract;
-  private aragonVoting: ethers.Contract;
+  private stETH: Contract;
+  private wstETH: Contract;
+  private withdrawalQueue: Contract;
+  private aragonVoting: Contract;
 
   constructor(config: LidoConfig) {
     this.provider = new JsonRpcProvider(config.rpcUrl);
     this.addresses = getAddresses(config.network);
     
     // Initialize contracts
-    this.stETH = new ethers.Contract(this.addresses.stETH, STETH_ABI, this.provider);
-    this.wstETH = new ethers.Contract(this.addresses.wstETH, WSTETH_ABI, this.provider);
-    this.withdrawalQueue = new ethers.Contract(this.addresses.withdrawalQueue, WITHDRAWAL_QUEUE_ABI, this.provider);
-    this.aragonVoting = new ethers.Contract(this.addresses.lidoDAO, ARAGON_VOTING_ABI, this.provider);
+    this.stETH = new Contract(this.addresses.stETH, STETH_ABI, this.provider);
+    this.wstETH = new Contract(this.addresses.wstETH, WSTETH_ABI, this.provider);
+    this.withdrawalQueue = new Contract(this.addresses.withdrawalQueue, WITHDRAWAL_QUEUE_ABI, this.provider);
+    this.aragonVoting = new Contract(this.addresses.lidoDAO, ARAGON_VOTING_ABI, this.provider);
     
     if (config.privateKey) {
       this.wallet = new ethers.Wallet(config.privateKey, this.provider);
       // Re-initialize contracts with wallet as signer
-      this.stETH = this.stETH.connect(this.wallet);
-      this.wstETH = this.wstETH.connect(this.wallet);
-      this.withdrawalQueue = this.withdrawalQueue.connect(this.wallet);
-      this.aragonVoting = this.aragonVoting.connect(this.wallet);
+      this.stETH = this.stETH.connect(this.wallet) as Contract;
+      this.wstETH = this.wstETH.connect(this.wallet) as Contract;
+      this.withdrawalQueue = this.withdrawalQueue.connect(this.wallet) as Contract;
+      this.aragonVoting = this.aragonVoting.connect(this.wallet) as Contract;
     }
   }
 
@@ -112,16 +118,21 @@ export class LidoSDK {
   }
 
   // Withdrawal operations
-  async unstakeStETH(amount: string, dryRun: boolean = false) {
+  async unstakeStETH(amount: string, dryRun: boolean = false): Promise<UnstakeResult> {
     const amountWei = ethers.parseEther(amount);
     const txData = this.withdrawalQueue.interface.encodeFunctionData('requestWithdrawals', [[amountWei], this.wallet?.address ?? ethers.ZeroAddress]);
     
     if (dryRun) {
-      return this.dryRun({
+      const dryRunResult = await this.dryRun({
         to: this.addresses.withdrawalQueue,
         data: txData,
         from: this.wallet?.address ?? '0x0',
       });
+      return {
+        requestId: 0,
+        unbondingPeriod: '7 days',
+        receipt: dryRunResult,
+      };
     }
     
     // First approve withdrawal queue to spend stETH
@@ -132,7 +143,7 @@ export class LidoSDK {
     const receipt = await requestTx.wait();
     
     // Parse request ID from event
-    const event = receipt?.logs.find(log => {
+    const event = receipt?.logs.find((log: any) => {
       try {
         const parsed = this.withdrawalQueue.interface.parseLog(log);
         return parsed?.name === 'WithdrawalRequested';
