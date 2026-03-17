@@ -8,7 +8,7 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "dev": "tsc --watch",
-    "test": "node --test dist/test/*.test.js",
+    "test": "node --test dist/test/**/*.test.js",
     "deploy:holesky": "node scripts/deploy.js --network holesky",
     "deploy:mainnet": "node scripts/deploy.js --network mainnet"
   },

@@ -3,7 +3,7 @@ import assert from 'node:assert';
 import { LidoSDK } from '../src/lido/sdk.js';
 
 // Test configuration
-const HOLESKY_RPC = 'https://ethereum-handlesky-rpc.publicnode.com';
+const HOLESKY_RPC = 'https://ethereum-holesky-rpc.publicnode.com';
 
 describe('Lido MCP Tools', () => {
   const sdk = new LidoSDK({

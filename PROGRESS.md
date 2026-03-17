@@ -24,35 +24,44 @@
   - Fixed union type issues in unstake.ts by using sdk method return type properly
   - Added UnstakeResult interface export from sdk.ts
 
+**Iteration 3:**
+- ✅ TypeScript compiles successfully (no errors)
+- ✅ Fixed tsconfig.json to include test/ and scripts/ directories
+- ✅ Updated test script path in package.json to use glob pattern
+- ✅ Created .gitignore file
+
 ## Current Step
 
-TypeScript compilation errors fixed. Code should now compile cleanly.
+TypeScript compilation passes. Test file structure fixed. Ready to verify tests run.
 
 ## Remaining Issues
 
-- Need to verify TypeScript compiles without errors (next iteration)
-- Need to run tests to confirm tool handlers work
+- Need to verify tests execute successfully
 - Need to test actual MCP server startup with SSE transport
 - Deploy script needs actual implementation
+- Need to verify all 8 tools work end-to-end
 
 ## Iteration Count
 
-2
+3
 
-## Last Verification Output (Iteration 1)
+## Last Verification Output (Iteration 2)
 
 ```
-TypeScript errors found:
-- src/lido/sdk.ts(39,7): error TS2322: Type 'BaseContract' is not assignable to type 'Contract'
-- src/lido/sdk.ts(135,38): error TS7006: Parameter 'log' implicitly has an 'any' type
-- src/tools/unstake.ts: Property 'requestId' does not exist on union type
+TypeScript compile: SUCCESS (no errors)
+npm test: FAILED - Could not find dist/test/*.test.js
 
-All fixed in iteration 2 by:
-- Using explicit Contract type from ethers
-- Adding type annotation for log parameter
-- Restructuring unstake.ts to use sdk return type correctly
+Root cause: tsconfig.json only included src/**/*, not test/**/*
+Fix: Updated rootDir to ./ and included test/**/* in tsconfig
+```
+
+## Last Verification Output (Iteration 3)
+
+```
+TypeScript compile: SUCCESS
+npm test: Pending verification
 ```
 
 ## Next Steps
 
-Iteration 3: Verify TypeScript compiles cleanly. Start the MCP server and test SSE transport. Run the test suite.
+Iteration 4: Verify tests run successfully. Start the MCP server and test SSE transport endpoint. Test a sample tool call via the MCP protocol.
