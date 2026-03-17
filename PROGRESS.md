@@ -34,31 +34,42 @@
 - ✅ Fixed test script path - changed from glob pattern to explicit file path
 - ✅ Test file compiles to dist/test/tools.test.js correctly
 
+**Iteration 5:**
+- ✅ Tests run: 2 tests, 1 pass, 1 fail
+- ✅ dry_run test passes
+- ❌ get_balance test fails due to invalid checksum address
+
 ## Current Step
 
-Test script path fixed to use explicit file path instead of glob pattern (Windows compatibility).
+Fixing test to use valid checksum address (ethers.ZeroAddress).
 
 ## Remaining Issues
 
-- Need to verify tests execute successfully
+- Need to fix test address checksum issue
 - Need to test actual MCP server startup with SSE transport
 - Deploy script needs actual implementation
 - Need to verify all 8 tools work end-to-end
 
 ## Iteration Count
 
-4
+5
 
-## Last Verification Output (Iteration 3)
+## Last Verification Output (Iteration 5)
 
 ```
 TypeScript compile: SUCCESS
-npm test: FAILED - Could not find dist/test/**/*.test.js
+npm test: PARTIAL FAIL
 
-Root cause: Glob pattern escaping issue on Windows CMD
-Fix: Changed to explicit path: dist/test/tools.test.js
+# tests 2
+# suites 3
+# pass 1
+# fail 1
+
+Failure: get_balance test - "bad address checksum"
+Root cause: Holesky stETH address string had invalid checksum
+Fix: Use ethers.ZeroAddress for valid checksum testing
 ```
 
 ## Next Steps
 
-Iteration 5: Verify tests run successfully with explicit path. Start the MCP server and verify SSE transport works. Test a sample tool call.
+Iteration 6: Verify tests pass with fixed address. Start the MCP server and verify SSE transport works. Test a sample tool call.

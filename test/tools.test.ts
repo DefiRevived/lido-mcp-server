@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import { LidoSDK } from '../src/lido/sdk.js';
+import { ethers } from 'ethers';
 
 // Test configuration
 const HOLESKY_RPC = 'https://ethereum-holesky-rpc.publicnode.com';
@@ -13,9 +14,11 @@ describe('Lido MCP Tools', () => {
 
   describe('get_balance', () => {
     it('should return balance for a valid address', async () => {
-      // Test with Lido stETH contract address
-      const result = await sdk.getstETHBalance('0x3e01Fe8c67D60E9387D1A6f4A6a6d01d80C1e607');
+      // Test with a valid checksum address (zero address is valid for balance query)
+      const zeroAddress = ethers.ZeroAddress;
+      const result = await sdk.getstETHBalance(zeroAddress);
       assert.ok(typeof result === 'bigint', 'Balance should be bigint');
+      assert.ok(result >= 0n, 'Balance should be non-negative');
     });
   });
 
